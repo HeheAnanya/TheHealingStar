@@ -22,6 +22,8 @@ const ServicePackages = ({ categoryFilter = null, categoryTitle = "Healing sessi
   const [selectedDurations, setSelectedDurations] = useState([]);
   const [sortBy, setSortBy] = useState("featured");
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [bookingUrl, setBookingUrl] = useState("");
+  const [bookingComplete, setBookingComplete] = useState(false);
 
   useEffect(() => {
     api.get("/services/packages")
@@ -82,6 +84,16 @@ const ServicePackages = ({ categoryFilter = null, categoryTitle = "Healing sessi
     document.body.appendChild(script);
   });
 
+  useEffect(() => {
+    if (!bookingUrl) return undefined;
+    const handleCalendlyMessage = (event) => {
+      if (event.origin !== "https://calendly.com" && !event.origin.endsWith(".calendly.com")) return;
+      if (event.data?.event === "calendly.event_scheduled") setBookingComplete(true);
+    };
+    window.addEventListener("message", handleCalendlyMessage);
+    return () => window.removeEventListener("message", handleCalendlyMessage);
+  }, [bookingUrl]);
+
   const book = async (item) => {
     setError("");
     setBusyId(item.id);
@@ -114,7 +126,8 @@ const ServicePackages = ({ categoryFilter = null, categoryTitle = "Healing sessi
             bookingUrl.searchParams.set("name", user.name);
             bookingUrl.searchParams.set("email", user.email);
             bookingUrl.searchParams.set("timezone", "Asia/Kolkata");
-            window.location.assign(bookingUrl.toString());
+            setBookingUrl(bookingUrl.toString());
+            setBusyId(null);
           } catch (verificationError) {
             setError(verificationError.response?.data?.message || "Payment could not be verified. Please contact support before paying again.");
             setBusyId(null);
