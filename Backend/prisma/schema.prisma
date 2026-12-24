@@ -8,20 +8,19 @@ datasource db {
 }
 
 model User {
-  id                   Int       @id @default(autoincrement())
+  id                   Int            @id @default(autoincrement())
   name                 String
   password             String?
-  email                String    @unique
-  role                 ROLE      @default(CUSTOMER)
-  createdAt            DateTime  @default(now())
-  resetPasswordToken   String?   @unique
+  email                String         @unique
+  role                 ROLE           @default(CUSTOMER)
+  createdAt            DateTime       @default(now())
   resetPasswordExpires DateTime?
-
-  cart          Cart?
-  profile       Profile?
-  order         Order[]
-  appointments  Appointment[]
-  serviceOrders ServiceOrder[]
+  resetPasswordToken   String?        @unique
+  appointments         Appointment[]
+  cart                 Cart?
+  order                Order[]
+  profile              Profile?
+  serviceOrders        ServiceOrder[]
 }
 
 model Product {
@@ -93,9 +92,9 @@ model OrderItem {
   productName  String
   productPrice Int
   quantity     Int
+  appointment  Appointment?
   order        Order        @relation(fields: [orderId], references: [id])
   product      Product      @relation(fields: [productId], references: [id])
-  appointment  Appointment?
 
   @@index([orderId], map: "OrderItem_orderId_fkey")
   @@index([productId], map: "OrderItem_productId_fkey")
@@ -122,6 +121,73 @@ model Profile {
   isDefault Boolean @default(true)
   userId    Int     @unique
   user      User    @relation(fields: [userId], references: [id])
+}
+
+model AvailabilitySlot {
+  id          Int          @id @default(autoincrement())
+  startsAt    DateTime
+  endsAt      DateTime
+  timezone    String       @default("Asia/Kolkata")
+  isActive    Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  appointment Appointment?
+
+  @@index([startsAt, isActive])
+}
+
+model Appointment {
+  id                 Int               @id @default(autoincrement())
+  userId             Int
+  orderItemId        Int?              @unique
+  slotId             Int?              @unique
+  serviceName        String
+  status             AppointmentStatus @default(BOOKED)
+  bookedAt           DateTime          @default(now())
+  calendlyEventUri   String?           @unique @db.VarChar(500)
+  calendlyInviteeUri String?           @unique @db.VarChar(500)
+  cancelUrl          String?           @db.VarChar(1000)
+  durationMinutes    Int?
+  rescheduleUrl      String?           @db.VarChar(1000)
+  scheduledAt        DateTime?
+  serviceOrderId     Int?              @unique
+  orderItem          OrderItem?        @relation(fields: [orderItemId], references: [id])
+  serviceOrder       ServiceOrder?     @relation(fields: [serviceOrderId], references: [id])
+  slot               AvailabilitySlot? @relation(fields: [slotId], references: [id])
+  user               User              @relation(fields: [userId], references: [id])
+
+  @@index([userId, status])
+  @@index([scheduledAt])
+}
+
+model ServicePackage {
+  id                   Int             @id @default(autoincrement())
+  name                 String
+  category             ServiceCategory
+  description          String?         @db.Text
+  price                Int
+  durationMinutes      Int
+  calendlyEventTypeUri String?         @db.VarChar(500)
+  schedulingUrl        String?         @db.VarChar(1000)
+  isActive             Boolean         @default(true)
+  createdAt            DateTime        @default(now())
+  bookings             ServiceOrder[]
+}
+
+model ServiceOrder {
+  id                Int            @id @default(autoincrement())
+  userId            Int
+  packageId         Int
+  amount            Int
+  payStatus         PayStatus      @default(FAILED)
+  razorpayOrderId   String?        @unique
+  razorpayPaymentId String?        @unique
+  createdAt         DateTime       @default(now())
+  appointment       Appointment?
+  package           ServicePackage @relation(fields: [packageId], references: [id])
+  user              User           @relation(fields: [userId], references: [id])
+
+  @@index([userId, createdAt])
+  @@index([packageId], map: "ServiceOrder_packageId_fkey")
 }
 
 enum ROLE {
@@ -170,75 +236,6 @@ enum ServiceCategory {
   TAROT
   REIKI
   NUMEROLOGY
-}
-
-model AvailabilitySlot {
-  id          Int          @id @default(autoincrement())
-  startsAt    DateTime
-  endsAt      DateTime
-  timezone    String       @default("Asia/Kolkata")
-  isActive    Boolean      @default(true)
-  createdAt   DateTime     @default(now())
-  appointment Appointment?
-
-  @@index([startsAt, isActive])
-}
-
-model Appointment {
-  id                 Int               @id @default(autoincrement())
-  userId             Int
-  orderItemId        Int?              @unique
-  slotId             Int?              @unique
-  serviceOrderId     Int?              @unique
-  serviceName        String
-  durationMinutes    Int?
-  calendlyEventUri   String?           @unique @db.VarChar(500)
-  calendlyInviteeUri String?           @unique @db.VarChar(500)
-  scheduledAt        DateTime?
-  cancelUrl          String?           @db.VarChar(1000)
-  rescheduleUrl      String?           @db.VarChar(1000)
-  status             AppointmentStatus @default(BOOKED)
-  bookedAt           DateTime          @default(now())
-
-  user         User              @relation(fields: [userId], references: [id])
-  orderItem    OrderItem?        @relation(fields: [orderItemId], references: [id])
-  slot         AvailabilitySlot? @relation(fields: [slotId], references: [id])
-  serviceOrder ServiceOrder?     @relation(fields: [serviceOrderId], references: [id])
-
-  @@index([userId, status])
-  @@index([scheduledAt])
-}
-
-model ServicePackage {
-  id                   Int             @id @default(autoincrement())
-  name                 String
-  category             ServiceCategory
-  description          String?         @db.Text
-  price                Int
-  durationMinutes      Int
-  calendlyEventTypeUri String?         @db.VarChar(500)
-  schedulingUrl        String?         @db.VarChar(1000)
-  isActive             Boolean         @default(true)
-  createdAt            DateTime        @default(now())
-
-  bookings ServiceOrder[]
-}
-
-model ServiceOrder {
-  id                Int       @id @default(autoincrement())
-  userId            Int
-  packageId         Int
-  amount            Int
-  payStatus         PayStatus @default(FAILED)
-  razorpayOrderId   String?   @unique
-  razorpayPaymentId String?   @unique
-  createdAt         DateTime  @default(now())
-
-  user        User           @relation(fields: [userId], references: [id])
-  package     ServicePackage @relation(fields: [packageId], references: [id])
-  appointment Appointment?
-
-  @@index([userId, createdAt])
 }
 
 enum AppointmentStatus {
