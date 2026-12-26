@@ -110,11 +110,7 @@ const ServicePackages = ({ categoryFilter = null, categoryTitle = "Healing sessi
               razorpay_payment_id: paymentResult.razorpay_payment_id,
               razorpay_signature: paymentResult.razorpay_signature,
             });
-            const bookingUrl = new URL(verified.data.schedulingUrl);
-            bookingUrl.searchParams.set("name", user.name);
-            bookingUrl.searchParams.set("email", user.email);
-            bookingUrl.searchParams.set("timezone", "Asia/Kolkata");
-            window.location.assign(bookingUrl.toString());
+            navigate("/book-session", { state: { schedulingUrl: verified.data.schedulingUrl, serviceOrderId, serviceName: item.name, customerName: user.name, customerEmail: user.email } });
           } catch (verificationError) {
             setError(verificationError.response?.data?.message || "Payment could not be verified. Please contact support before paying again.");
             setBusyId(null);

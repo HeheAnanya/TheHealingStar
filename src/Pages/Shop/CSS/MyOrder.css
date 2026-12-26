@@ -1235,3 +1235,42 @@ background: #ffffff !important;
         display: none !important;
     }
 }
+
+
+/* Unified product + service order rows */
+.orders-row-service .orders-item-copy strong{color:#382719}
+.orders-type-label{display:inline-flex;align-items:center;justify-content:center;padding:9px 11px;border:1px solid #e8dccb;background:#f8f1e6;color:#815b24;font-size:11px;font-weight:700;white-space:nowrap}
+.orders-row-service .orders-status.booked{background:#eef1e7;color:#52613d;border-color:#d9e0cb}
+.orders-row-service .orders-status.completed{background:#eef1e7;color:#52613d;border-color:#d9e0cb}
+.orders-row-service .orders-status.awaiting-booking{background:#fbf0dc;color:#946315;border-color:#eedbb8}
+@media(max-width:900px){.orders-row-service .orders-status-cell{grid-column:1;grid-row:2}.orders-row-service .orders-total{grid-column:2;grid-row:1}.orders-row-service .orders-action-cell{grid-column:2;grid-row:2}}
+@media(max-width:620px){.orders-row-service .orders-type-label{padding:8px 6px;font-size:9px}}
+
+/* Unified order rows: product purchases and service bookings */
+.orders-row-service .orders-item-copy strong{color:#382719}
+.orders-row-service .orders-status.booked,
+.orders-row-service .orders-status.completed{background:#eef1e7;color:#52613d;border-color:#d9e0cb}
+.orders-row-service .orders-status.awaiting-booking{background:#fbf0dc;color:#946315;border-color:#eedbb8}
+.orders-type-label{display:inline-flex;align-items:center;justify-content:center;padding:9px 11px;border:1px solid #e8dccb;background:#f8f1e6;color:#815b24;font-size:11px;font-weight:700;white-space:nowrap}
+@media(max-width:900px){
+ .orders-row-service{grid-template-columns:minmax(0,1fr) auto;gap:12px}
+ .orders-row-service .orders-status-cell{grid-column:1;grid-row:2;padding-left:79px}
+ .orders-row-service .orders-total{grid-column:2;grid-row:1;text-align:right}
+ .orders-row-service .orders-action-cell{grid-column:2;grid-row:2;justify-self:end}
+}
+@media(max-width:620px){
+ .orders-row-service{margin:0 8px;padding:16px 8px;column-gap:8px}
+ .orders-row-service .orders-status-cell{padding-left:62px}
+ .orders-row-service .orders-type-label{padding:7px 6px;font-size:9px}
+ .orders-row-service .orders-total{font-size:13px}
+ .orders-row-service .orders-item-copy{min-width:0}
+ .orders-row-service .orders-item-copy strong,
+ .orders-row-service .orders-item-copy span,
+ .orders-row-service .orders-item-copy small{overflow-wrap:anywhere}
+}
+@media(max-width:380px){
+ .orders-row-service{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+ .orders-row-service .orders-product-mark{width:44px;height:44px;flex-basis:44px}
+ .orders-row-service .orders-status-cell{padding-left:52px}
+ .orders-row-service .orders-type-label{white-space:normal;text-align:center}
+}
