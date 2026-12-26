@@ -211,9 +211,9 @@ function downloadInvoice() {
                     </div>
 
                     <div className="orders-count">
-                        <strong>{orders.length}</strong>
+                        <strong>{allOrders.length}</strong>
                         <span>
-                            {orders.length === 1 ? "Order" : "Orders"}
+                            {allOrders.length === 1 ? "Order" : "Orders"}
                         </span>
                     </div>
                 </header>
