@@ -19,6 +19,8 @@ import AuthCallback from "./Pages/Home/JSX/AuthCallback.jsx";
 import ResetPassword from "./Pages/Home/JSX/ResetPassword.jsx";
 import Profile from "./Pages/Home/JSX/Profile.jsx";
 import AdminOrdersPage from "./Pages/Admin/AdminOrdersPage.jsx";
+import BookingSession from "./Pages/Services/BookingSession.jsx";
+import BookingSuccess from "./Pages/Services/BookingSuccess.jsx";
 
 // import a from "./Pages/S"
 
@@ -36,6 +38,8 @@ const App = () => {
         
         <Route path="/services" element={<Services />} />
         <Route path="/services/:category" element={<ServiceCategory />} />
+        <Route path="/book-session" element={<BookingSession />} />
+        <Route path="/booking-success" element={<BookingSuccess />} />
         <Route path="/shop/:category" element={<Shop />} />
         <Route path="/products/:category/:id" element={<ProductDetail />} />
         <Route path="/cart" element={<Cart />} />
