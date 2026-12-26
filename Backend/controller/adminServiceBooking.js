@@ -2,23 +2,41 @@ const prisma = require("../prisma/client");
 
 async function serviceBookings(req, res) {
   try {
-    const bookings = await prisma.appointment.findMany({
+    // Include every successful service payment, even before Calendly creates
+    // its Appointment record. This keeps paid bookings visible to admins.
+    const serviceOrders = await prisma.serviceOrder.findMany({
+      where: { payStatus: "SUCCESS" },
       include: {
         user: { select: { id: true, name: true, email: true } },
-        serviceOrder: {
-          include: {
-            package: { select: { name: true, category: true, durationMinutes: true, price: true } },
-          },
-        },
-        orderItem: {
-          include: {
-            order: { select: { id: true, payStatus: true, createdAt: true } },
-          },
-        },
-        slot: true,
+        package: { select: { name: true, category: true, durationMinutes: true, price: true } },
+        appointment: { include: { slot: true } },
       },
-      orderBy: { bookedAt: "desc" },
+      orderBy: { createdAt: "desc" },
     });
+
+    const bookings = serviceOrders.map((serviceOrder) => {
+      const appointment = serviceOrder.appointment;
+      return {
+        id: appointment?.id ?? null,
+        appointmentId: appointment?.id ?? null,
+        serviceOrderId: serviceOrder.id,
+        status: appointment?.status ?? "AWAITING_BOOKING",
+        serviceName: serviceOrder.package?.name || "Healing session",
+        bookedAt: appointment?.bookedAt || serviceOrder.createdAt,
+        scheduledAt: appointment?.scheduledAt || null,
+        durationMinutes: appointment?.durationMinutes || serviceOrder.package?.durationMinutes || null,
+        slot: appointment?.slot || null,
+        user: serviceOrder.user,
+        serviceOrder: {
+          id: serviceOrder.id,
+          amount: serviceOrder.amount,
+          payStatus: serviceOrder.payStatus,
+          createdAt: serviceOrder.createdAt,
+          package: serviceOrder.package,
+        },
+      };
+    });
+
     return res.status(200).json(bookings);
   } catch (error) {
     console.error("Admin service bookings error:", error);
