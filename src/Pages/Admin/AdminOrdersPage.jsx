@@ -50,6 +50,10 @@ const AdminOrdersPage = () => {
   };
 
   const updateBookingStatus = async (bookingId, status) => {
+    if (!Number.isInteger(Number(bookingId)) || Number(bookingId) < 1) {
+      setError("This booking does not have a Calendly appointment yet.");
+      return;
+    }
     try {
       await api.put(`/admin/service-bookings/${bookingId}/status`, { status });
       await loadData();
@@ -118,8 +122,8 @@ const AdminOrdersPage = () => {
           <div className="admin-orders-panel-heading"><h2>Service Bookings</h2><span>{bookings.length} total</span></div>
           {bookings.length === 0 ? <p className="admin-orders-empty">No service bookings yet. Confirmed appointments will appear here.</p> :
             <div className="admin-bookings-grid">{bookings.map(booking => (
-              <article className="admin-booking-card" key={booking.id}>
-                <div className="admin-booking-card-head"><span>BOOKING #{booking.id}</span><span className={`admin-orders-status ${String(booking.status).toLowerCase()}`}>{booking.status}</span></div>
+              <article className="admin-booking-card" key={booking.serviceOrderId || booking.appointmentId || booking.id}>
+                <div className="admin-booking-card-head"><span>BOOKING #{booking.serviceOrderId || booking.id}</span><span className={`admin-orders-status ${String(booking.status).toLowerCase()}`}>{booking.status}</span></div>
                 <h3>{booking.serviceOrder?.package?.name || booking.serviceName || booking.orderItem?.productName || "Healing session"}</h3>
                 <p className="admin-booking-customer">{booking.user?.name || "Customer"} · {booking.user?.email || "—"}</p>
                 <div className="admin-booking-details">
@@ -129,11 +133,17 @@ const AdminOrdersPage = () => {
                   {booking.durationMinutes ? <div><small>Session length</small><strong>{booking.durationMinutes} minutes</strong></div> : null}
                   <div><small>Booked on</small><strong>{dateTime(booking.bookedAt)}</strong></div>
                 </div>
-                <label className="admin-booking-status-label">Update booking status
-                  <select value={booking.status || "BOOKED"} onChange={e => updateBookingStatus(booking.id, e.target.value)}>
-                    <option value="BOOKED">Booked</option><option value="COMPLETED">Completed</option><option value="CANCELLED">Cancelled</option>
-                  </select>
-                </label>
+                {booking.appointmentId ? (
+                  <label className="admin-booking-status-label">Update booking status
+                    <select value={booking.status || "BOOKED"} onChange={e => updateBookingStatus(booking.appointmentId, e.target.value)}>
+                      <option value="BOOKED">Booked</option><option value="COMPLETED">Completed</option><option value="CANCELLED">Cancelled</option>
+                    </select>
+                  </label>
+                ) : (
+                  <p className="admin-booking-pending-note">
+                    Payment received. Status can be updated after the customer selects a Calendly slot.
+                  </p>
+                )}
               </article>
             ))}</div>}
         </section>
