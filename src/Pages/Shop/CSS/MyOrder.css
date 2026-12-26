@@ -1235,3 +1235,23 @@ background: #ffffff !important;
         display: none !important;
     }
 }
+
+
+/* Service booking history */
+.service-orders-panel{margin-top:24px;padding:0 26px 12px}
+.service-orders-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0 14px;border-bottom:1px solid #ede4d8}
+.service-orders-heading h2{margin:0;color:#382315;font:600 25px Georgia,serif}
+.service-orders-heading>strong{color:#756354;font-size:13px}
+.service-orders-list{display:flex;flex-direction:column}
+.service-order-row{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(150px,1fr) auto minmax(120px,.7fr);align-items:center;gap:20px;padding:20px 10px;border-bottom:1px solid #f0e8de}
+.service-order-row:last-child{border-bottom:0}
+.service-order-main{display:flex;align-items:center;gap:15px;min-width:0}
+.service-order-status{display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+.service-order-status small{color:#9a8b7d;font-size:11px}
+.service-order-actions{display:flex;flex-wrap:wrap;gap:12px}
+.service-order-actions a{color:#795126;font-size:12px;font-weight:700;text-decoration:underline}
+.orders-status.booked{background:#edf4e9;border-color:#d8e6d0;color:#4e6b3d}
+.orders-status.awaiting-booking{background:#fbf0dc;border-color:#eedbb8;color:#946315}
+.orders-status.completed{background:#eef1e7;border-color:#d9e0cb;color:#52613d}
+@media(max-width:900px){.service-order-row{grid-template-columns:minmax(0,1fr) auto;gap:14px}.service-order-status{grid-column:1;padding-left:79px}.service-order-row>.orders-total{grid-column:2;grid-row:1}.service-order-actions{grid-column:2;grid-row:2;justify-content:flex-end}}
+@media(max-width:620px){.service-orders-panel{padding:0 14px 8px}.service-orders-heading h2{font-size:21px}.service-order-row{padding:16px 4px;column-gap:8px}.service-order-main{gap:10px}.service-order-main .orders-product-mark{width:52px;height:52px;flex-basis:52px}.service-order-status{padding-left:62px}.service-order-actions{flex-direction:column;align-items:flex-end;gap:7px}.service-order-row>.orders-total{font-size:13px}}
