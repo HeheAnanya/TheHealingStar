@@ -699,12 +699,13 @@ function downloadInvoice() {
 
                                 <div className="invoice-signature">
                                     <span className="invoice-ceo-name">
-                                        CEO Name
+                                        Yogita Narang
                                     </span>
 
                                     <div></div>
 
                                     <strong>CEO</strong>
+                                    <strong>Astro Yogita Narang</strong>
                                     <span>HEALING STAR</span>
                                 </div>
                             </div>

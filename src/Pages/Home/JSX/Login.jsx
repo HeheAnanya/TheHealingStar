@@ -32,7 +32,7 @@ const Login = ({ isModal = false, onClose,onSignupClick }) => {
   };
 const handleGoogleLogin = () => {
   const backendUrl =
-    // import.meta.env.VITE_API_URL ||
+    import.meta.env.VITE_API_URL ||
      "http://localhost:3000";
 
   window.location.href = `${backendUrl}/auth/google`;
