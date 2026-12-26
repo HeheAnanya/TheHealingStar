@@ -1255,3 +1255,13 @@ background: #ffffff !important;
 .orders-status.completed{background:#eef1e7;border-color:#d9e0cb;color:#52613d}
 @media(max-width:900px){.service-order-row{grid-template-columns:minmax(0,1fr) auto;gap:14px}.service-order-status{grid-column:1;padding-left:79px}.service-order-row>.orders-total{grid-column:2;grid-row:1}.service-order-actions{grid-column:2;grid-row:2;justify-content:flex-end}}
 @media(max-width:620px){.service-orders-panel{padding:0 14px 8px}.service-orders-heading h2{font-size:21px}.service-order-row{padding:16px 4px;column-gap:8px}.service-order-main{gap:10px}.service-order-main .orders-product-mark{width:52px;height:52px;flex-basis:52px}.service-order-status{padding-left:62px}.service-order-actions{flex-direction:column;align-items:flex-end;gap:7px}.service-order-row>.orders-total{font-size:13px}}
+
+
+/* Unified product + service order rows */
+.orders-row-service .orders-item-copy strong{color:#382719}
+.orders-type-label{display:inline-flex;align-items:center;justify-content:center;padding:9px 11px;border:1px solid #e8dccb;background:#f8f1e6;color:#815b24;font-size:11px;font-weight:700;white-space:nowrap}
+.orders-row-service .orders-status.booked{background:#eef1e7;color:#52613d;border-color:#d9e0cb}
+.orders-row-service .orders-status.completed{background:#eef1e7;color:#52613d;border-color:#d9e0cb}
+.orders-row-service .orders-status.awaiting-booking{background:#fbf0dc;color:#946315;border-color:#eedbb8}
+@media(max-width:900px){.orders-row-service .orders-status-cell{grid-column:1;grid-row:2}.orders-row-service .orders-total{grid-column:2;grid-row:1}.orders-row-service .orders-action-cell{grid-column:2;grid-row:2}}
+@media(max-width:620px){.orders-row-service .orders-type-label{padding:8px 6px;font-size:9px}}
