@@ -27,6 +27,7 @@ const money = (value) =>
 
 const MyOrder = () => {
     const [orders, setOrders] = useState([]);
+    const [serviceOrders, setServiceOrders] = useState([]);
     const [loading, setLoading] = useState(true);
     const [activeTab, setActiveTab] = useState("ALL");
     const [search, setSearch] = useState("");
@@ -37,6 +38,7 @@ const MyOrder = () => {
         try {
             const res = await api.get("/order/my");
             setOrders(res.data.found || []);
+            setServiceOrders(res.data.serviceOrders || []);
         } catch (err) {
             console.error("Unable to fetch orders:", err);
         } finally {
@@ -357,6 +359,43 @@ function downloadInvoice() {
                     )}
                 </section>
             </main>
+
+            <section className="orders-panel service-orders-panel" aria-label="Service bookings">
+                <div className="service-orders-heading">
+                    <div><p className="orders-eyebrow">YOUR APPOINTMENTS</p><h2>Service Bookings</h2></div>
+                    <strong>{serviceOrders.length} {serviceOrders.length === 1 ? "booking" : "bookings"}</strong>
+                </div>
+                {serviceOrders.length === 0 ? (
+                    <div className="orders-message"><h3>No service bookings yet</h3><p>Your paid healing sessions will appear here.</p></div>
+                ) : (
+                    <div className="service-orders-list">
+                        {serviceOrders.map((serviceOrder) => {
+                            const appointment = serviceOrder.appointment;
+                            const status = appointment?.status || "AWAITING_BOOKING";
+                            const label = status === "BOOKED" ? "Booked" : status === "COMPLETED" ? "Completed" : status === "CANCELLED" ? "Cancelled" : "Awaiting slot selection";
+                            return <article className="service-order-row" key={serviceOrder.id}>
+                                <div className="service-order-main">
+                                    <span className="orders-product-mark" aria-hidden="true">✧</span>
+                                    <div className="orders-item-copy">
+                                        <strong>{serviceOrder.package?.name || "Healing session"}</strong>
+                                        <span>Booking payment #{serviceOrder.id} · {placedDate(serviceOrder.createdAt)}</span>
+                                        <small>{serviceOrder.package?.category || "SERVICE"} · {serviceOrder.package?.durationMinutes || "—"} minutes</small>
+                                    </div>
+                                </div>
+                                <div className="service-order-status">
+                                    <span className={`orders-status ${status.toLowerCase().replaceAll("_","-")}`}>{label}</span>
+                                    <small>{appointment?.scheduledAt ? new Date(appointment.scheduledAt).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}) : "Appointment time pending"}</small>
+                                </div>
+                                <strong className="orders-total">{money(serviceOrder.amount)}</strong>
+                                <div className="service-order-actions">
+                                    {appointment?.rescheduleUrl && status === "BOOKED" && <a href={appointment.rescheduleUrl} target="_blank" rel="noreferrer">Reschedule</a>}
+                                    {appointment?.cancelUrl && status === "BOOKED" && <a href={appointment.cancelUrl} target="_blank" rel="noreferrer">Cancel</a>}
+                                </div>
+                            </article>;
+                        })}
+                    </div>
+                )}
+            </section>
 
             <Footer />
 
