@@ -68,28 +68,36 @@ const MyOrder = () => {
         };
     }, [selectedOrder]);
 
-    const filteredOrders = useMemo(() => {
-        return orders.filter((order) => {
-            const status = order.status || "";
+    const allOrders = useMemo(() => [
+        ...orders.map((order) => ({ ...order, recordType: "PRODUCT" })),
+        ...serviceOrders.map((serviceOrder) => ({
+            ...serviceOrder,
+            recordType: "SERVICE",
+            status: serviceOrder.appointment?.status || "AWAITING_BOOKING",
+            totalPrice: serviceOrder.amount,
+            displayName: serviceOrder.package?.name || "Healing session",
+            displayDate: serviceOrder.createdAt,
+        })),
+    ].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)), [orders, serviceOrders]);
 
-            const matchesTab =
-                activeTab === "ALL" ||
-                (activeTab === "PENDING" && status === "ON_THE_WAY") ||
-                (activeTab === "COMPLETED" && status === "DELIVERED") ||
-                (activeTab === "CANCELLED" && status === "CANCELLED");
-
-            const query = search.trim().toLowerCase();
-
-            const matchesSearch =
-                !query ||
-                String(order.id).includes(query) ||
-                (order.items || []).some((item) =>
-                    item.productName?.toLowerCase().includes(query)
-                );
-
-            return matchesTab && matchesSearch;
-        });
-    }, [orders, activeTab, search]);
+    const filteredOrders = useMemo(() => allOrders.filter((order) => {
+        const status = order.status || "";
+        const isCompleted = status === "DELIVERED" || status === "COMPLETED";
+        const isCancelled = status === "CANCELLED";
+        const matchesTab =
+            activeTab === "ALL" ||
+            (activeTab === "PENDING" && !isCompleted && !isCancelled) ||
+            (activeTab === "COMPLETED" && isCompleted) ||
+            (activeTab === "CANCELLED" && isCancelled);
+        const query = search.trim().toLowerCase();
+        const matchesSearch = !query ||
+            String(order.id).includes(query) ||
+            (order.recordType === "SERVICE"
+                ? (order.package?.name || "").toLowerCase().includes(query) ||
+                  (order.package?.category || "").toLowerCase().includes(query)
+                : (order.items || []).some((item) => item.productName?.toLowerCase().includes(query)));
+        return matchesTab && matchesSearch;
+    }), [allOrders, activeTab, search]);
 
     async function deleteOrder(orderId) {
         const confirmed = window.confirm(
@@ -230,14 +238,12 @@ function downloadInvoice() {
 
                                     <span>
                                         {tab.id === "ALL"
-                                            ? orders.length
-                                            : orders.filter((order) =>
-                                                tab.id === "PENDING"
-                                                    ? order.status === "ON_THE_WAY"
-                                                    : tab.id === "COMPLETED"
-                                                        ? order.status === "DELIVERED"
-                                                        : order.status === "CANCELLED"
-                                            ).length}
+                                            ? allOrders.length
+                                            : allOrders.filter((order) => tab.id === "PENDING"
+                                                ? !["DELIVERED", "COMPLETED", "CANCELLED"].includes(order.status)
+                                                : tab.id === "COMPLETED"
+                                                    ? ["DELIVERED", "COMPLETED"].includes(order.status)
+                                                    : order.status === "CANCELLED").length}
                                     </span>
                                 </button>
                             ))}
@@ -264,93 +270,57 @@ function downloadInvoice() {
                     </div>
 
                     {loading ? (
-                        <div className="orders-message">
-                            Loading your orders...
-                        </div>
+                        <div className="orders-message">Loading your orders...</div>
                     ) : filteredOrders.length === 0 ? (
                         <div className="orders-message">
                             <span className="orders-empty-mark">✧</span>
-
-                            <h3>
-                                {orders.length
-                                    ? "No matching orders"
-                                    : "No orders yet"}
-                            </h3>
-
-                            <p>
-                                {orders.length
-                                    ? "Try another search or select a different status."
-                                    : "Your placed orders will appear here."}
-                            </p>
+                            <h3>{allOrders.length ? "No matching orders" : "No orders yet"}</h3>
+                            <p>{allOrders.length ? "Try another search or select a different status." : "Your orders and service bookings will appear here."}</p>
                         </div>
                     ) : (
                         <div className="orders-list">
                             {filteredOrders.map((order) => {
+                                const isService = order.recordType === "SERVICE";
                                 const firstItem = order.items?.[0];
-
-                                const itemCount =
-                                    order.items?.reduce(
-                                        (sum, item) =>
-                                            sum + Number(item.quantity || 0),
-                                        0
-                                    ) || 0;
-
+                                const itemCount = order.items?.reduce((sum, item) => sum + Number(item.quantity || 0), 0) || 0;
+                                const serviceStatus = order.status === "BOOKED" ? "Booked" :
+                                    order.status === "COMPLETED" ? "Completed" :
+                                    order.status === "CANCELLED" ? "Cancelled" : "Awaiting slot selection";
                                 return (
-                                    <article className="orders-row" key={order.id}>
+                                    <article className={`orders-row ${isService ? "orders-row-service" : ""}`} key={`${order.recordType}-${order.id}`}>
                                         <div className="orders-item-cell">
-                                            <div
-                                                className="orders-product-mark"
-                                                aria-hidden="true"
-                                            >
-                                                ✧
-                                            </div>
-
+                                            <div className="orders-product-mark" aria-hidden="true">✧</div>
                                             <div className="orders-item-copy">
-                                                <strong>
-                                                    Order #HS
-                                                    {String(order.id).padStart(6, "0")}
-                                                </strong>
-
+                                                <strong>{isService ? order.displayName : `Order #HS${String(order.id).padStart(6, "0")}`}</strong>
                                                 <span>
-                                                    {placedDate(order.createdAt)}
-                                                    {" · "}
-                                                    {itemCount}{" "}
-                                                    {itemCount === 1 ? "item" : "items"}
+                                                    {placedDate(order.createdAt)} · {isService
+                                                        ? `Booking payment #${order.id}`
+                                                        : `${itemCount} ${itemCount === 1 ? "item" : "items"}`}
                                                 </span>
-
-                                                <small>
-                                                    {firstItem?.productName || "Order details"}
-                                                </small>
+                                                <small>{isService
+                                                    ? `${order.package?.category || "SERVICE"} · ${order.package?.durationMinutes || "—"} minutes`
+                                                    : firstItem?.productName || "Order details"}</small>
                                             </div>
                                         </div>
-
                                         <div className="orders-status-cell">
-                                            <span
-                                                className={`orders-status ${statusClass(order.status)}`}
-                                            >
-                                                {statusLabel(order.status)}
+                                            <span className={`orders-status ${statusClass(order.status)}`}>
+                                                {isService ? serviceStatus : statusLabel(order.status)}
                                             </span>
-
-                                            <small>
-                                                Payment{" "}
-                                                {order.payStatus === "SUCCESS"
-                                                    ? "successful"
-                                                    : statusLabel(order.payStatus)}
-                                            </small>
+                                            <small>{isService
+                                                ? (order.appointment?.scheduledAt
+                                                    ? new Date(order.appointment.scheduledAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })
+                                                    : "Appointment time pending")
+                                                : `Payment ${order.payStatus === "SUCCESS" ? "successful" : statusLabel(order.payStatus)}`}</small>
                                         </div>
-
-                                        <strong className="orders-total">
-                                            {money(order.totalPrice)}
-                                        </strong>
-
+                                        <strong className="orders-total">{money(isService ? order.amount : order.totalPrice)}</strong>
                                         <div className="orders-action-cell">
-                                            <button
-                                                type="button"
-                                                className="orders-view-btn"
-                                                onClick={() => setSelectedOrder(order)}
-                                            >
-                                                View order <span>→</span>
-                                            </button>
+                                            {isService ? (
+                                                <span className="orders-type-label">Service booking</span>
+                                            ) : (
+                                                <button type="button" className="orders-view-btn" onClick={() => setSelectedOrder(order)}>
+                                                    View order <span>→</span>
+                                                </button>
+                                            )}
                                         </div>
                                     </article>
                                 );
@@ -359,43 +329,6 @@ function downloadInvoice() {
                     )}
                 </section>
             </main>
-
-            <section className="orders-panel service-orders-panel" aria-label="Service bookings">
-                <div className="service-orders-heading">
-                    <div><p className="orders-eyebrow">YOUR APPOINTMENTS</p><h2>Service Bookings</h2></div>
-                    <strong>{serviceOrders.length} {serviceOrders.length === 1 ? "booking" : "bookings"}</strong>
-                </div>
-                {serviceOrders.length === 0 ? (
-                    <div className="orders-message"><h3>No service bookings yet</h3><p>Your paid healing sessions will appear here.</p></div>
-                ) : (
-                    <div className="service-orders-list">
-                        {serviceOrders.map((serviceOrder) => {
-                            const appointment = serviceOrder.appointment;
-                            const status = appointment?.status || "AWAITING_BOOKING";
-                            const label = status === "BOOKED" ? "Booked" : status === "COMPLETED" ? "Completed" : status === "CANCELLED" ? "Cancelled" : "Awaiting slot selection";
-                            return <article className="service-order-row" key={serviceOrder.id}>
-                                <div className="service-order-main">
-                                    <span className="orders-product-mark" aria-hidden="true">✧</span>
-                                    <div className="orders-item-copy">
-                                        <strong>{serviceOrder.package?.name || "Healing session"}</strong>
-                                        <span>Booking payment #{serviceOrder.id} · {placedDate(serviceOrder.createdAt)}</span>
-                                        <small>{serviceOrder.package?.category || "SERVICE"} · {serviceOrder.package?.durationMinutes || "—"} minutes</small>
-                                    </div>
-                                </div>
-                                <div className="service-order-status">
-                                    <span className={`orders-status ${status.toLowerCase().replaceAll("_","-")}`}>{label}</span>
-                                    <small>{appointment?.scheduledAt ? new Date(appointment.scheduledAt).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}) : "Appointment time pending"}</small>
-                                </div>
-                                <strong className="orders-total">{money(serviceOrder.amount)}</strong>
-                                <div className="service-order-actions">
-                                    {appointment?.rescheduleUrl && status === "BOOKED" && <a href={appointment.rescheduleUrl} target="_blank" rel="noreferrer">Reschedule</a>}
-                                    {appointment?.cancelUrl && status === "BOOKED" && <a href={appointment.cancelUrl} target="_blank" rel="noreferrer">Cancel</a>}
-                                </div>
-                            </article>;
-                        })}
-                    </div>
-                )}
-            </section>
 
             <Footer />
 
