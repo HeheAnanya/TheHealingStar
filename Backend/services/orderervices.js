@@ -86,12 +86,15 @@ async function myOrder(userId) {
                 }
             }
         })
-        if (found) {
-            return { found }
-        }
-        else {
-            return { message: "Your Order List is empty" }
-        }
+        const serviceOrders = await prisma.serviceOrder.findMany({
+            where: { userId, payStatus: "SUCCESS" },
+            include: {
+                package: { select: { id: true, name: true, category: true, durationMinutes: true } },
+                appointment: { select: { id: true, status: true, scheduledAt: true, bookedAt: true, cancelUrl: true, rescheduleUrl: true } },
+            },
+            orderBy: { createdAt: "desc" },
+        });
+        return { found, serviceOrders };
     }
     catch (err) {
         throw new Error(err.message)
