@@ -59,7 +59,7 @@ const Profile = () => {
       setEditingAddress(false);
       setAddressMessage("Address saved. Checkout will use this same address.");
     } catch (err) {
-      setAddressMessage(err.response?.data?.message || "Unable to save your address. Please try again.");
+      setAddressMessage("We couldn’t save your address. Please check your details and try again.");
     } finally {
       setSavingAddress(false);
     }
