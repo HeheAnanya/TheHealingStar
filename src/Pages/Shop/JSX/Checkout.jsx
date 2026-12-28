@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { MapPin, ArrowRight, ArrowLeft, ShieldCheck, PackageCheck } from "lucide-react";
 import Navbar from "../../Home/JSX/Navbar";
-import Footer from "../../Home/JSX/Footer";
 import { api } from "../../../api/axios";
 import { notify } from "../../../utils/notify";
 import "../CSS/Checkout.css";
@@ -158,7 +157,7 @@ const Checkout = () => {
           </aside>
         </div>
       </main>
-      <Footer />
+
     </div>
   );
 };
