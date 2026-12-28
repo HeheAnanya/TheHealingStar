@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { api } from "../../api/axios";
+import { notify } from "../../utils/notify";
 import "./ServicePackages.css";
 
 const money = (value) => new Intl.NumberFormat("en-IN", {
@@ -26,7 +27,7 @@ const ServicePackages = ({ categoryFilter = null, categoryTitle = "Healing sessi
   useEffect(() => {
     api.get("/services/packages")
       .then(response => setPackages(Array.isArray(response.data) ? response.data : []))
-      .catch(err => setError(err.response?.data?.message || "Unable to load service packages right now."))
+      .catch(() => setError("We couldn’t load sessions right now. Please refresh and try again."))
       .finally(() => setLoading(false));
   }, []);
 
@@ -112,13 +113,13 @@ const ServicePackages = ({ categoryFilter = null, categoryTitle = "Healing sessi
             });
             navigate("/book-session", { state: { schedulingUrl: verified.data.schedulingUrl, serviceOrderId, serviceName: item.name, customerName: user.name, customerEmail: user.email } });
           } catch (verificationError) {
-            setError(verificationError.response?.data?.message || "Payment could not be verified. Please contact support before paying again.");
+            setError("We couldn’t confirm your payment. Please contact support before trying again.");
             setBusyId(null);
           }
         },
       });
       checkout.on("payment.failed", failure => {
-        setError(failure.error?.description || "Payment failed. Please try again.");
+        setError("Your payment couldn’t be completed. Please try again.");
         setBusyId(null);
       });
       checkout.open();
@@ -127,7 +128,7 @@ const ServicePackages = ({ categoryFilter = null, categoryTitle = "Healing sessi
         navigate("/login", { state: { from: window.location.pathname } });
         return;
       }
-      setError(err.response?.data?.message || err.message || "Unable to start payment.");
+      setError("We couldn’t start your booking right now. Please try again in a moment.");
       setBusyId(null);
     }
   };
