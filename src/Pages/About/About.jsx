@@ -1,7 +1,6 @@
 import React, { useEffect } from "react";
 import Navbar from "../Home/JSX/Navbar";
 import Hero from "./JSX/Hero";
-import Footer from "../Home/JSX/Footer";
 
 const About = () => {
   useEffect(() => {
@@ -94,7 +93,6 @@ const About = () => {
     <>
       <Navbar />
       <Hero />
-      <Footer />
     </>
   );
 };
