@@ -71,7 +71,7 @@ function getCalendlyUris(payload) {
   const scheduledEvent = payload.scheduled_event || {};
   return {
     inviteeUri: payload.uri || payload.invitee?.uri || null,
-    eventUri: scheduledEvent.uri || payload.event?.uri || null,
+    eventUri:\n      scheduledEvent.uri ||\n      (typeof payload.event === "string" ? payload.event : payload.event?.uri) ||\n      null,
     eventTypeUri:
       scheduledEvent.event_type ||
       scheduledEvent.event_type_uri ||
