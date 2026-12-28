@@ -28,8 +28,8 @@ const Footer = () => {
           <h3>Site Map</h3>
           <ul>
             <li><Link to="/">Home</Link></li>
-            <li><Link to="/shop/crystals">Shop</Link></li>
-            <li><Link to="/services">Our Services</Link></li>
+            <li><Link to="/shop/bracelets">Shop</Link></li>
+            <li><Link to="/" state={{ scrollTo: "services" }}>Our Services</Link></li>
             <li><Link to="/contact">Get in Touch</Link></li>
           </ul>
         </div>
