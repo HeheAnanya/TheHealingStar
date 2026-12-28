@@ -85,7 +85,7 @@ async function findEligiblePaidOrder({ email, eventTypeUri }) {
   const where = {
     payStatus: "SUCCESS",
     user: { email: { equals: email } },
-    appointment: null,
+    appointment: { is: null },
   };
 
   if (eventTypeUri) {
@@ -119,7 +119,7 @@ async function calendlyWebhook(req, res) {
         getCalendlyUris(payload);
       const email = normalizeEmail(payload.email || payload.invitee?.email);
 
-      if (!inviteeUri || !eventUri || !email) {
+      if (!inviteeUri || !eventUri || !eventTypeUri || !email) {
         console.warn("Calendly invitee payload is missing required fields", {
           hasInviteeUri: Boolean(inviteeUri),
           hasEventUri: Boolean(eventUri),
@@ -130,7 +130,7 @@ async function calendlyWebhook(req, res) {
         return res.status(200).json({
           received: true,
           matched: false,
-          reason: "Invitee URI, scheduled event URI, or email was absent",
+          reason: "Invitee URI, scheduled event URI, event type URI, or email was absent",
         });
       }
 
@@ -149,7 +149,7 @@ async function calendlyWebhook(req, res) {
         return res.status(200).json({ received: true, duplicate: true });
       }
 
-      const paidOrder = await findEligiblePaidOrder({ email, eventTypeUri });
+      // Never fall back to email-only matching: a customer can have multiple paid services.\n      const paidOrder = await findEligiblePaidOrder({ email, eventTypeUri });
 
       if (!paidOrder) {
         console.warn("Calendly invitee could not be matched to an eligible paid service order", {
