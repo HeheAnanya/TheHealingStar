@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { api } from "../../api/axios";
-import { notify } from "../../utils/notify";
 import "./ServicePackages.css";
 
 const money = (value) => new Intl.NumberFormat("en-IN", {
