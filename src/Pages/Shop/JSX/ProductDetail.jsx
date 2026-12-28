@@ -58,7 +58,7 @@ const ProductDetail = () => {
       window.dispatchEvent(new Event("cart-changed"));
       notify("Added to your bag successfully.", "success");
     } catch (error) {
-      notify("We couldn't add this item right now. Please try again.", "error");
+      notify("Log in to add items to your cart.", "error");
     } finally {
       setLoadingAction("");
     }
@@ -78,7 +78,7 @@ const ProductDetail = () => {
       window.dispatchEvent(new Event("cart-changed"));
       navigate("/cart");
     } catch (error) {
-      notify("We couldn't continue with this item. Please try again.", "error");
+      notify("Please log in to buy this item.", "error");
     } finally {
       setLoadingAction("");
     }

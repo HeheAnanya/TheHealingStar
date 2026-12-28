@@ -16,7 +16,7 @@ const ProductCard = ({ productId, src, alt, name, des, size, price, stock, onCli
       window.dispatchEvent(new Event("cart-changed"));
       notify("Added to your cart.", "success");
     } catch {
-      notify("We couldn't add this item right now. Please try again.", "error");
+      notify("Log in to add items to your cart. ", "error");
     } finally {
       setAdding(false);
     }

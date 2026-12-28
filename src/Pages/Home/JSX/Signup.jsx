@@ -30,8 +30,9 @@ const Signup = ({ isModal = false, onClose, onLoginClick }) => {
         window.setTimeout(() => isModal ? onLoginClick?.() : navigate("/login"), 900);
       }
     } catch (err) {
-      const status = err.response?.status;
-      setError(status === 409 ? "An account with this email already exists. Please sign in instead." : "We couldn't create your account right now. Please check your details and try again.");
+      const status = err.response;
+      console.log(status)
+      setError("An account with this email already exists. Please login instead.");
     } finally {
       setLoading(false);
     }
