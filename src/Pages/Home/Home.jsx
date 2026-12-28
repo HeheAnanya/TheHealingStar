@@ -234,7 +234,7 @@ const Home = () => {
         <Testimonial />
       </section>
 
-      <Footer />
+      {/* <Footer /> */}
     </div>
   );
 };
