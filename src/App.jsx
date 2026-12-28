@@ -21,6 +21,7 @@ import Profile from "./Pages/Home/JSX/Profile.jsx";
 import AdminOrdersPage from "./Pages/Admin/AdminOrdersPage.jsx";
 import BookingSession from "./Pages/Services/BookingSession.jsx";
 import BookingSuccess from "./Pages/Services/BookingSuccess.jsx";
+import ToastViewport from "./components/ToastViewport.jsx";
 
 // import a from "./Pages/S"
 
@@ -28,6 +29,7 @@ const App = () => {
   return (
     <BrowserRouter>
     <Scroll/>
+      <ToastViewport />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path='/login' element={<Login/>}/>
