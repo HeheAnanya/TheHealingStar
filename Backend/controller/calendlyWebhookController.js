@@ -71,7 +71,10 @@ function getCalendlyUris(payload) {
   const scheduledEvent = payload.scheduled_event || {};
   return {
     inviteeUri: payload.uri || payload.invitee?.uri || null,
-    eventUri:\n      scheduledEvent.uri ||\n      (typeof payload.event === "string" ? payload.event : payload.event?.uri) ||\n      null,
+    eventUri:
+      scheduledEvent.uri ||
+      (typeof payload.event === "string" ? payload.event : payload.event?.uri) ||
+      null,
     eventTypeUri:
       scheduledEvent.event_type ||
       scheduledEvent.event_type_uri ||
@@ -149,7 +152,8 @@ async function calendlyWebhook(req, res) {
         return res.status(200).json({ received: true, duplicate: true });
       }
 
-      // Never fall back to email-only matching: a customer can have multiple paid services.\n      const paidOrder = await findEligiblePaidOrder({ email, eventTypeUri });
+      // Never fall back to email-only matching: a customer can have multiple paid services.
+      const paidOrder = await findEligiblePaidOrder({ email, eventTypeUri });
 
       if (!paidOrder) {
         console.warn("Calendly invitee could not be matched to an eligible paid service order", {
