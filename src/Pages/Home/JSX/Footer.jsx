@@ -1,47 +1,60 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import logo from "../../../../public/assets/logo.png";
 import "../CSS/Footer.css";
-import { useNavigate } from 'react-router-dom'
-
 
 const Footer = () => {
-  const navigate = useNavigate()
   return (
     <footer className="footer">
-      <div className="footer-left">
-        <img src={logo} alt="Logo" className="footer-logo" />
-        <p>
-          Lorem ipsum dolor sit amet consectetur adipisicing elit. Soluta accusamus odio necessitatibus velit facere quas earum veritatis. Est vero ut animi temporibus cupiditate perspiciatis suscipit tempore atque veniam beatae? Culpa.
-        </p>
-        <p><strong>Mon - Sat:</strong> 8:00 - 18:00, Sunday Closed</p>
-        <p><strong>Phone:</strong> +91 XXXXXXXXXX</p>
-        <p><strong>Email:</strong> abc@gmail.yes</p>
-        <p><strong>Address:</strong> Lorem, ipsum dolor sit amet consectetur adipisicing elit. Dignissimos perspiciatis voluptatibus maiores praesentium accusamus illo corporis dicta, quibusdam possimus velit?</p>
+      <div className="footer-main">
+        <div className="footer-column footer-brand">
+          <img src={logo} alt="Healing Star" className="footer-logo" />
+          <p className="footer-intro">
+            A space for mindful living, self-discovery and positive energy.
+            Explore our healing services and thoughtfully curated crystal collection.
+          </p>
+        </div>
+
+        <div className="footer-column">
+          <h3>Information</h3>
+          <ul>
+            <li><Link to="/about">About Us</Link></li>
+            <li><Link to="/contact">Contact Us</Link></li>
+            <li><Link to="/about">Our Story</Link></li>
+          </ul>
+        </div>
+
+        <div className="footer-column">
+          <h3>Site Map</h3>
+          <ul>
+            <li><Link to="/">Home</Link></li>
+            <li><Link to="/shop/crystals">Shop</Link></li>
+            <li><Link to="/services">Our Services</Link></li>
+            <li><Link to="/contact">Get in Touch</Link></li>
+          </ul>
+        </div>
+
+        <div className="footer-column footer-contact">
+          <h3>Contact Information</h3>
+          <div className="footer-contact-item">
+            <span className="footer-label">For enquiries</span>
+            <a href="tel:+910000000000">+91 00000 00000</a>
+          </div>
+          <div className="footer-contact-item">
+            <span className="footer-label">Email</span>
+            <a href="mailto:hello@example.com">hello@example.com</a>
+          </div>
+          <div className="footer-contact-item">
+            <span className="footer-label">Location</span>
+            <p>Your City, India</p>
+          </div>
+          <p className="footer-placeholder-note">Contact details are temporary placeholders.</p>
+        </div>
       </div>
-      <div className="footer-center">
-        <h3>Quick Links</h3>
-        <ul>
-            <li onClick={() => (navigate("/"))}>Home </li>
-            <li onClick={() => (navigate("/shop"))}>Shop</li>
-            <li onClick={() => {
-              const section = document.getElementById("services");
-              if (section) {
-                section.scrollIntoView({ behavior: "smooth" });
-              }
-            }}>Services</li> 
-                     <li onClick={() => (navigate("/about"))}>About</li>
-            <li onClick={() => (navigate("/contact"))}>Contact</li>
-        </ul>
-      </div>
-      <div className="footer-right">
-        <h3>Contact</h3>
-        <form>
-          <input type="text" placeholder="Name" required />
-          <input type="email" placeholder="Email" required />
-          <input type="text" placeholder="Phone" required maxLength={10}/>
-          <textarea placeholder="Feedback" rows="5" required ></textarea>
-          <button type="submit">SUBMIT</button>
-        </form>
+
+      <div className="footer-bottom">
+        <p>© {new Date().getFullYear()} Healing Star. All rights reserved.</p>
+        <p>Made with care for your journey within.</p>
       </div>
     </footer>
   );
