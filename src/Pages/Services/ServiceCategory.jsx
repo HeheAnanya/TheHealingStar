@@ -1,7 +1,6 @@
 import React from "react";
 import { Navigate, useParams } from "react-router-dom";
 import Navbar from "../Home/JSX/Navbar";
-import Footer from "../Home/JSX/Footer";
 import ServicePackages from "./ServicePackages";
 import Tarot from "../../../public/assets/tarrot.png";
 import Numerology from "../../../public/assets/numerlogy.png";
@@ -23,7 +22,6 @@ const ServiceCategory = () => {
     <div className="service-category-page">
       <Navbar />
       <ServicePackages categoryFilter={selected.key} categoryTitle={selected.title} categoryImage={selected.image} />
-      <Footer />
     </div>
   );
 };

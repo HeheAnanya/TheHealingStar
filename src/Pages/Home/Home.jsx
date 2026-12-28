@@ -38,8 +38,7 @@
 // import { useLocation } from "react-router-dom";
 
 // import Navbar from "./JSX/Navbar";
-// import Footer from "./JSX/Footer";
-// import Testimonial from "./JSX/Testimonial";
+// // import Testimonial from "./JSX/Testimonial";
 // import Hero from "./JSX/Hero";
 // import Services from "../Services/Services";
 // import "./Home.css";
@@ -68,8 +67,7 @@
 //       </section>
 
 //       <Testimonial />
-//       <Footer />
-//     </div>
+// //     </div>
 //   );
 // };
 
@@ -236,7 +234,7 @@ const Home = () => {
         <Testimonial />
       </section>
 
-      <Footer />
+      {/* <Footer /> */}
     </div>
   );
 };

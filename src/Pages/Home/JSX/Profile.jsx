@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {UserRound, Package, ShoppingBag, LogOut,} from "lucide-react";
 import Navbar from "./Navbar";
-import Footer from "./Footer";
 import { api } from "../../../api/axios";
 import "../CSS/Profile.css";
 
@@ -206,7 +205,6 @@ const Profile = () => {
         )}
       </main>
 
-      <Footer />
     </div>
   );
 };

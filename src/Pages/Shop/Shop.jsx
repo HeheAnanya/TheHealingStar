@@ -1,7 +1,6 @@
 import React from 'react'
 import Collection from './JSX/Collection'
 import Navbar from '../Home/JSX/Navbar'
-import Footer from '../Home/JSX/Footer'
 import { useParams } from 'react-router'
 
 
@@ -12,7 +11,6 @@ const Shop = () => {
       
         <Navbar/>
         <Collection category={category}/>
-        <Footer/>
         
     </div>
   )

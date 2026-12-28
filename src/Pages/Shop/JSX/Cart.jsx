@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ShoppingCart, Trash2, Minus, Plus, ArrowRight, ArrowLeft, ShieldCheck } from "lucide-react";
 import Navbar from "../../Home/JSX/Navbar";
-import Footer from "../../Home/JSX/Footer";
 import { api } from "../../../api/axios";
 import { notify } from "../../../utils/notify";
 import productData from "../data/index";
@@ -153,7 +152,7 @@ const Cart = () => {
           </aside>
         </div>
       </main>
-      <Footer />
+
     </div>
   );
 };
