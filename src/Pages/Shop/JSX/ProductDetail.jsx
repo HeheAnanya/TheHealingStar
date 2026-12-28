@@ -3,7 +3,6 @@ import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Check, ChevronRight, Minus, Plus, ShieldCheck, ShoppingBag, Truck,} from "lucide-react";
 import productData from "../data";
 import Navbar from "../../Home/JSX/Navbar";
-import Footer from "../../Home/JSX/Footer";
 import { api } from "../../../api/axios";
 import { notify } from "../../../utils/notify";
 
@@ -108,7 +107,6 @@ const ProductDetail = () => {
           </button>
         </main>
 
-        <Footer />
       </div>
     );
   }
@@ -392,7 +390,6 @@ const ProductDetail = () => {
         )}
       </main>
 
-      <Footer />
     </div>
   );
 };
