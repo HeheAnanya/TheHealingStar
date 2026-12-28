@@ -84,6 +84,9 @@ async function verifyPayment(data) {
                 where: { cartId: cart.id }
             })
         }
+    }, {
+        maxWait: 10000,
+        timeout: 15000
     })
 
     return { message: "Payment Successful" }

@@ -28,7 +28,7 @@ const ResetPassword = () => {
       });
       setMessage(response.data.message || "Password reset successfully.");
     } catch (err) {
-      setError(err.response?.data?.message || "Reset failed. The link may have expired.");
+      setError("We couldn’t reset your password. The link may have expired; request a new one and try again.");
     } finally {
       setLoading(false);
     }

@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import Navbar from "../../Home/JSX/Navbar";
 import Footer from "../../Home/JSX/Footer";
 import { api } from "../../../api/axios";
+import { notify } from "../../../utils/notify";
 import logo from "../../../../public/assets/logo.png";
 import "../CSS/MyOrder.css";
 
@@ -41,6 +42,7 @@ const MyOrder = () => {
             setServiceOrders(res.data.serviceOrders || []);
         } catch (err) {
             console.error("Unable to fetch orders:", err);
+            notify("We couldn’t load your orders right now. Please refresh and try again.", "error");
         } finally {
             setLoading(false);
         }
@@ -118,11 +120,7 @@ const MyOrder = () => {
             setSelectedOrder(null);
         } catch (err) {
             console.error("Unable to remove order:", err);
-
-            window.alert(
-                err.response?.data?.Error ||
-                "Unable to remove this order right now."
-            );
+            notify("We couldn’t remove this order from your history. Please try again.", "error");
         } finally {
             setDeleting(false);
         }

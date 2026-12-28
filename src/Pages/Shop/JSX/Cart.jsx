@@ -4,6 +4,7 @@ import { ShoppingCart, Trash2, Minus, Plus, ArrowRight, ArrowLeft, ShieldCheck }
 import Navbar from "../../Home/JSX/Navbar";
 import Footer from "../../Home/JSX/Footer";
 import { api } from "../../../api/axios";
+import { notify } from "../../../utils/notify";
 import productData from "../data/index";
 import "../CSS/Cart.css";
 
@@ -45,8 +46,9 @@ const Cart = () => {
     try {
       await api.put("/cart/update", { productId: item.product.id, quantity });
       await fetchCart();
+      notify("Cart quantity updated.", "success");
     } catch (err) {
-      console.error("Unable to update quantity:", err);
+      notify("We couldn’t update the quantity. Please try again.", "error");
     } finally {
       setBusyId(null);
     }
@@ -57,18 +59,25 @@ const Cart = () => {
     try {
       await api.delete(`/cart/remove/${productId}`);
       await fetchCart();
+      notify("Item removed from your cart.", "success");
     } catch (err) {
-      console.error("Unable to remove item:", err);
+      notify("We couldn’t remove this item. Please try again.", "error");
     } finally {
       setBusyId(null);
     }
   };
 
   const clearCart = async () => {
-    for (const item of cart?.items || []) {
-      await api.delete(`/cart/remove/${item.product.id}`);
+    try {
+      for (const item of cart?.items || []) {
+        await api.delete(`/cart/remove/${item.product.id}`);
+      }
+      await fetchCart();
+      notify("Your cart has been cleared.", "success");
+    } catch {
+      await fetchCart();
+      notify("We couldn’t clear your cart completely. Please try again.", "error");
     }
-    await fetchCart();
   };
 
   return (

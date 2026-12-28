@@ -809,3 +809,29 @@
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Consistent jewellery gallery presentation */
+.product-main-image {
+  min-height: 0;
+  aspect-ratio: 1 / 1;
+  background: #f5f1e9;
+}
+.product-main-image > img {
+  display: block;
+  min-height: 100%;
+  object-fit: contain;
+  mix-blend-mode: normal;
+}
+.product-thumbnail {
+  width: 84px;
+  height: 84px;
+  padding: 3px;
+  background: #f5f1e9;
+}
+.product-thumbnail img {
+  object-fit: contain;
+  mix-blend-mode: normal;
+}
+@media (max-width: 520px) {
+  .product-thumbnail { width: 68px; height: 68px; }
+}
