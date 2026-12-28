@@ -80,7 +80,7 @@ const ForgotPassword = () => {
       const response = await api.put("/auth/forgotPassword", { email });
       setMessage(response.data.message || "If that email exists, a reset link has been sent.");
     } catch (err) {
-      setError(err.response?.data?.message || "Could not send reset email. Please try again.");
+      setError("We couldn’t send the reset email right now. Please try again.");
     } finally {
       setLoading(false);
     }
