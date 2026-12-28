@@ -4,6 +4,7 @@ import { MapPin, ArrowRight, ArrowLeft, ShieldCheck, PackageCheck } from "lucide
 import Navbar from "../../Home/JSX/Navbar";
 import Footer from "../../Home/JSX/Footer";
 import { api } from "../../../api/axios";
+import { notify } from "../../../utils/notify";
 import "../CSS/Checkout.css";
 
 const steps = ["Cart", "Checkout", "Payment", "Order Confirmed"];
@@ -35,8 +36,8 @@ const Checkout = () => {
       const res = await api.post("/address", form);
       setAddress(res.data);
       setShowForm(false);
-    } catch (err) {
-      alert(err.response?.data?.message || "Unable to save address. Please try again.");
+    } catch {
+      notify("We couldn’t save your address. Please check your details and try again.", "error");
     } finally {
       setSaving(false);
     }
@@ -48,7 +49,7 @@ const Checkout = () => {
       return;
     }
     if (!cart?.items?.length) {
-      alert("Your cart is empty.");
+      notify("Your cart is empty. Add an item before continuing.", "info");
       navigate("/cart");
       return;
     }
@@ -75,8 +76,8 @@ const Checkout = () => {
               orderId
             });
             navigate("/order/my");
-          } catch (err) {
-            alert(err.response?.data?.message || "Payment verification failed. Please contact support before retrying.");
+          } catch {
+            notify("We couldn’t confirm your payment. Please contact support before trying again.", "error");
           } finally {
             setPaying(false);
           }
@@ -87,8 +88,8 @@ const Checkout = () => {
       };
       const razorpay = new window.Razorpay(options);
       razorpay.open();
-    } catch (err) {
-      alert(err.response?.data?.message || err.message || "Checkout failed.");
+    } catch {
+      notify("We couldn’t start checkout. Please try again in a moment.", "error");
       setPaying(false);
     }
   }
