@@ -5,6 +5,7 @@ import productData from "../data";
 import Navbar from "../../Home/JSX/Navbar";
 import Footer from "../../Home/JSX/Footer";
 import { api } from "../../../api/axios";
+import { notify } from "../../../utils/notify";
 
 import "../CSS/ProductDetail.css";
 
@@ -55,11 +56,9 @@ const ProductDetail = () => {
       });
 
       window.dispatchEvent(new Event("cart-changed"));
-      window.alert("Added to your bag successfully!");
+      notify("Added to your bag successfully.", "success");
     } catch (error) {
-      window.alert(
-        error.response?.data?.message || "Unable to add this product."
-      );
+      notify("We couldn't add this item right now. Please try again.", "error");
     } finally {
       setLoadingAction("");
     }
@@ -79,9 +78,7 @@ const ProductDetail = () => {
       window.dispatchEvent(new Event("cart-changed"));
       navigate("/cart");
     } catch (error) {
-      window.alert(
-        error.response?.data?.message || "Unable to proceed with this product."
-      );
+      notify("We couldn't continue with this item. Please try again.", "error");
     } finally {
       setLoadingAction("");
     }
@@ -156,7 +153,7 @@ const ProductDetail = () => {
                       selectedImage === image ? "is-selected" : ""
                     }`}
                     onClick={() => setActiveImage(image)}
-                    aria-label={`View product image ${index + 1}`}
+                    aria-label={`View ${productName} image ${index + 1}`}
                   >
                     <img src={image} alt={`${productName} ${index + 1}`} />
                   </button>
